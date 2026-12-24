@@ -41,6 +41,10 @@ jobs:
         run: |
           npm run android:branding
           npx capacitor-assets generate --android
+          echo 'Checking generated branded Android resources...'
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          test -f android/app/src/main/res/drawable/splash.png
+          find android/app/src/main/res -type f \( -name 'ic_launcher.png' -o -name 'splash.png' \) -print
 
       - name: Sync Capacitor
         run: npx cap sync android
