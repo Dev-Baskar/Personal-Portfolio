@@ -1,9 +1,11 @@
 function toggleMenu() {
-    const menu = document.getElementById('mobileMenu');
-    const toggle = document.getElementById('menuToggle');
-    menu.classList.toggle('show');
-    toggle.classList.toggle('open');
-  }
+  const menu = document.getElementById('mobileMenu');
+  const toggle = document.getElementById('menuToggle');
+  const isOpen = menu.classList.toggle('show');
+  toggle.classList.toggle('open', isOpen);
+  toggle.setAttribute('aria-expanded', String(isOpen));
+  toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+}
 
 
 const sections = document.querySelectorAll("section[id]");
