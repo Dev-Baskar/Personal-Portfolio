@@ -37,6 +37,11 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Generate app icon and splash screen
+        run: |
+          npm run android:branding
+          npx capacitor-assets generate --android
+
       - name: Sync Capacitor
         run: npx cap sync android
 
@@ -48,7 +53,7 @@ jobs:
 
       - name: Package Android Studio project
         run: |
-          zip -qr android-studio-project.zip android www package.json package-lock.json capacitor.config.json README-ANDROID.md
+          zip -qr android-studio-project.zip android www resources package.json package-lock.json capacitor.config.json README-ANDROID.md
 
       - name: Upload APK, AAB and Android Studio project
         uses: actions/upload-artifact@v4
