@@ -1643,3 +1643,35 @@ nav {
     margin-top: 30px;
   }
 }
+
+
+/* Fixed Android mobile header: stay below the system status bar */
+@media (max-width: 1080px) {
+  body {
+    /* Reserve space so page content never slides underneath the fixed header. */
+    padding-top: 104px;
+  }
+
+  header {
+    position: fixed;
+    top: 30px;
+    left: 18px;
+    right: 18px;
+    width: auto;
+    margin: 0;
+    z-index: 1100;
+  }
+}
+
+@media (max-width: 550px) {
+  header {
+    top: 30px;
+    left: 14px;
+    right: 14px;
+    margin: 0;
+  }
+
+  body {
+    padding-top: 100px;
+  }
+}
