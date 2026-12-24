@@ -1,0 +1,7 @@
+{
+  "appId": "com.baskar.portfolio",
+  "appName": "Baskar Portfolio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
