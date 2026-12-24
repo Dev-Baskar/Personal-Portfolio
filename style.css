@@ -1635,3 +1635,11 @@ nav {
     animation: none;
   }
 }
+
+
+/* Give the mobile app header 30px of space from the top of the screen */
+@media (max-width: 1080px) {
+  header {
+    margin-top: 30px;
+  }
+}
