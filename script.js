@@ -39,56 +39,37 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!form || !submitBtn || !statusMsg) return;
 
   const defaultButtonHTML = submitBtn.innerHTML;
-  const recipient = "baskar13008@gmail.com";
 
-  function openEmailFallback() {
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const message = document.getElementById("message").value.trim();
-
-    const subject = encodeURIComponent("Portfolio contact message from " + name);
-    const body = encodeURIComponent(
-      "Name: " + name + "\n" +
-      "Email: " + email + "\n\n" +
-      "Message:\n" + message
-    );
-
-    statusMsg.textContent = "Opening your email app... Tap Send there to deliver your message.";
-    window.location.href = "mailto:" + recipient + "?subject=" + subject + "&body=" + body;
-    submitBtn.classList.remove("loading");
-    submitBtn.innerHTML = defaultButtonHTML;
-  }
-
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    if (!form.reportValidity()) return;
+    if (!form.reportValidity() || submitBtn.disabled) return;
 
-    submitBtn.classList.add("loading");
-    submitBtn.innerText = "Sending...";
-    statusMsg.textContent = "";
-
-    // EmailJS is used when its SDK is available. Android falls back to
-    // the device's email app if the SDK or service cannot send the message.
     if (!window.emailjs || typeof window.emailjs.sendForm !== "function") {
-      openEmailFallback();
+      statusMsg.textContent = "Unable to connect to the message service. Check your internet connection and try again.";
+      statusMsg.classList.add("error");
       return;
     }
 
-    window.emailjs.sendForm("service_m9yn5zq", "template_vxpeqjj", form)
-      .then(() => {
-        submitBtn.classList.remove("loading");
-        submitBtn.innerHTML = defaultButtonHTML;
-        statusMsg.textContent = "👍 Message sent successfully!";
-        form.reset();
+    submitBtn.disabled = true;
+    submitBtn.classList.add("loading");
+    submitBtn.innerText = "Sending...";
+    statusMsg.textContent = "";
+    statusMsg.classList.remove("error", "success");
 
-        setTimeout(() => {
-          statusMsg.textContent = "";
-        }, 5000);
-      })
-      .catch((error) => {
-        console.error("EmailJS send failed; opening email fallback.", error);
-        openEmailFallback();
-      });
+    try {
+      await window.emailjs.sendForm("service_m9yn5zq", "template_vxpeqjj", form);
+      statusMsg.textContent = "Message sent successfully!";
+      statusMsg.classList.add("success");
+      form.reset();
+    } catch (error) {
+      console.error("EmailJS send failed:", error);
+      statusMsg.textContent = "Message could not be sent. Please check your connection and try again.";
+      statusMsg.classList.add("error");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("loading");
+      submitBtn.innerHTML = defaultButtonHTML;
+    }
   });
 });
