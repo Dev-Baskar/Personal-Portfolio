@@ -45,11 +45,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!form.reportValidity() || submitBtn.disabled) return;
 
-    if (!window.emailjs || typeof window.emailjs.sendForm !== "function") {
-      statusMsg.textContent = "Unable to connect to the message service. Check your internet connection and try again.";
+    const emailjsClient = window.emailjs;
+    if (!emailjsClient || typeof emailjsClient.send !== "function") {
+      statusMsg.textContent = "The email service could not load. Check your internet connection and try again.";
+      statusMsg.classList.remove("success");
       statusMsg.classList.add("error");
       return;
     }
+
+    const name = form.elements.namedItem("name").value.trim();
+    const email = form.elements.namedItem("email").value.trim();
+    const message = form.elements.namedItem("message").value.trim();
+
+    if (!name || !email || !message) return;
 
     submitBtn.disabled = true;
     submitBtn.classList.add("loading");
@@ -58,13 +66,35 @@ document.addEventListener("DOMContentLoaded", function () {
     statusMsg.classList.remove("error", "success");
 
     try {
-      await window.emailjs.sendForm("service_m9yn5zq", "template_vxpeqjj", form);
-      statusMsg.textContent = "Message sent successfully!";
-      statusMsg.classList.add("success");
-      form.reset();
+      const response = await emailjsClient.send(
+        "service_m9yn5zq",
+        "template_vxpeqjj",
+        {
+          name,
+          email,
+          message,
+          from_name: name,
+          from_email: email,
+          reply_to: email,
+          user_name: name,
+          user_email: email
+        },
+        { publicKey: "MLZoQ4Nyhq7_XygOS" }
+      );
+
+      if (response && response.status === 200) {
+        statusMsg.textContent = "Message sent successfully!";
+        statusMsg.classList.add("success");
+        form.reset();
+      } else {
+        throw new Error("Email service returned an unexpected response.");
+      }
     } catch (error) {
       console.error("EmailJS send failed:", error);
-      statusMsg.textContent = "Message could not be sent. Please check your connection and try again.";
+      const detail = error && (error.text || error.message);
+      statusMsg.textContent = detail
+        ? "Message could not be sent: " + detail
+        : "Message could not be sent. Please try again.";
       statusMsg.classList.add("error");
     } finally {
       submitBtn.disabled = false;
