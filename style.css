@@ -1649,12 +1649,12 @@ nav {
 @media (max-width: 1080px) {
   body {
     /* Reserve space so page content never slides underneath the fixed header. */
-    padding-top: 104px;
+    padding-top: 119px;
   }
 
   header {
     position: fixed;
-    top: 30px;
+    top: 45px;
     left: 18px;
     right: 18px;
     width: auto;
@@ -1665,13 +1665,13 @@ nav {
 
 @media (max-width: 550px) {
   header {
-    top: 30px;
+    top: 45px;
     left: 14px;
     right: 14px;
     margin: 0;
   }
 
   body {
-    padding-top: 100px;
+    padding-top: 115px;
   }
 }
