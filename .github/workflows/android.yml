@@ -1,0 +1,62 @@
+name: Build Android App
+
+on:
+  push:
+    branches:
+      - android-app
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Baskar Portfolio for Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare website assets
+        run: npm run android:prepare
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build APK and release bundle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+
+      - name: Package Android Studio project
+        run: |
+          zip -qr android-studio-project.zip android www package.json package-lock.json capacitor.config.json README-ANDROID.md
+
+      - name: Upload APK, AAB and Android Studio project
+        uses: actions/upload-artifact@v4
+        with:
+          name: baskar-portfolio-android-build
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android-studio-project.zip
+          if-no-files-found: error
+          retention-days: 30
